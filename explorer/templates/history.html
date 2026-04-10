@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="section-title mb-1"><i class="bi bi-clock-history me-2"></i>Search History</h1>
+      <p class="text-muted mb-0">{{ total_searches }} total search{{ total_searches|pluralize:"es" }} recorded</p>
+    </div>
+    {% if total_searches %}
+    <form action="{% url 'explorer:clear_history' %}" method="POST">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Clear all history?')">
+        <i class="bi bi-trash3 me-2"></i>Clear All
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if history %}
+  <div class="history-table-card">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th><i class="bi bi-search me-1"></i> Query</th>
+          <th><i class="bi bi-collection me-1"></i> Results</th>
+          <th><i class="bi bi-calendar3 me-1"></i> Date & Time</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history %}
+        <tr>
+          <td class="fw-semibold">
+            <i class="bi bi-geo-alt-fill text-primary me-2"></i>{{ item.query }}
+          </td>
+          <td>
+            <span class="badge-result">{{ item.results_count }} place{{ item.results_count|pluralize }}</span>
+          </td>
+          <td class="text-muted small">
+            {{ item.searched_at|date:"d M Y, H:i" }}
+          </td>
+          <td>
+            <a href="{% url 'explorer:results' %}?location={{ item.query|urlencode }}" class="btn-history-search">
+              <i class="bi bi-arrow-right-circle-fill"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if history.has_other_pages %}
+  <nav class="pagination-nav mt-4">
+    <ul class="pagination-custom">
+      {% if history.has_previous %}
+      <li><a href="?page={{ history.previous_page_number }}" class="page-btn"><i class="bi bi-chevron-left"></i></a></li>
+      {% endif %}
+      {% for num in history.paginator.page_range %}
+        {% if history.number == num %}
+        <li><span class="page-btn active">{{ num }}</span></li>
+        {% else %}
+        <li><a href="?page={{ num }}" class="page-btn">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if history.has_next %}
+      <li><a href="?page={{ history.next_page_number }}" class="page-btn"><i class="bi bi-chevron-right"></i></a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-clock-history"></i></div>
+    <h2>No History Yet</h2>
+    <p>Your search history will appear here after you explore some locations.</p>
+    <a href="{% url 'explorer:index' %}" class="btn btn-primary-custom">
+      <i class="bi bi-search me-2"></i>Start Exploring
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

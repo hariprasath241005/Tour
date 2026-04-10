@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="about-hero text-center mb-5">
+    <div class="about-icon-wrap mb-4">
+      <i class="bi bi-airplane-fill about-hero-icon"></i>
+    </div>
+    <h1 class="section-title">About TouristGuide</h1>
+    <p class="hero-subtitle">Your smart travel companion — discover the world's best places.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+      <div class="about-card">
+        <h2><i class="bi bi-lightbulb-fill me-2 text-warning"></i>What is TouristGuide?</h2>
+        <p>
+          TouristGuide is a Django-powered web application that lets you discover tourist attractions anywhere in the world.
+          Simply type in a city, country, or region — and instantly see curated results with names, descriptions, photos, and addresses.
+        </p>
+      </div>
+
+      <div class="about-card mt-4">
+        <h2><i class="bi bi-code-slash me-2 text-primary"></i>Technology Stack</h2>
+        <div class="row g-3 mt-1">
+          <div class="col-sm-6">
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>Django 4.x (Backend)</div>
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>Bootstrap 5 (Frontend)</div>
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>SQLite (Database)</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>OpenTripMap API</div>
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>Google Maps Embed</div>
+            <div class="tech-badge"><i class="bi bi-check-circle-fill text-success me-2"></i>python-dotenv</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-card mt-4">
+        <h2><i class="bi bi-key-fill me-2 text-warning"></i>API & Setup</h2>
+        <p>This app uses the <strong>OpenTripMap API</strong> — a free API with no credit card required.</p>
+        <ol class="mt-2">
+          <li>Register at <a href="https://opentripmap.io/product" target="_blank">opentripmap.io</a></li>
+          <li>Copy your API key</li>
+          <li>Add it to your <code>.env</code> file: <code>OPENTRIPMAP_API_KEY=your_key_here</code></li>
+          <li>Run <code>python manage.py runserver</code></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="{% url 'explorer:index' %}" class="btn btn-primary-custom btn-lg">
+      <i class="bi bi-search me-2"></i>Start Exploring
+    </a>
+  </div>
+</div>
+{% endblock %}

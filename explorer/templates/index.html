@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block meta_description %}Search for tourist attractions anywhere in the world. Discover must-visit places, historic sites, natural wonders, and cultural hotspots.{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ── -->
+<section class="hero-section">
+  <!-- Animated background particles -->
+  <div class="hero-bg-animation">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  </div>
+
+  <div class="container hero-container">
+    <div class="hero-badge animate-fade-in">
+      <i class="bi bi-globe2"></i> Explore the World
+    </div>
+
+    <h1 class="hero-title animate-slide-up">
+      Discover Stunning<br>
+      <span class="hero-gradient-text">Tourist Attractions</span>
+    </h1>
+
+    <p class="hero-subtitle animate-slide-up delay-1">
+      Enter any city, region, or country to uncover hidden gems,<br class="d-none d-md-block">
+      historic landmarks, and natural wonders waiting to be explored.
+    </p>
+
+    <!-- ── Search Form ── -->
+    <div class="search-card animate-slide-up delay-2">
+      <form action="{% url 'explorer:results' %}" method="GET" id="searchForm">
+        <div class="search-input-group">
+          <div class="search-icon-wrapper">
+            <i class="bi bi-geo-alt-fill search-icon"></i>
+          </div>
+          <input
+            type="text"
+            id="locationInput"
+            name="location"
+            class="search-input"
+            placeholder="Search a city, country or place…"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            minlength="2"
+          />
+          <button type="submit" class="search-btn" id="searchBtn">
+            <span class="btn-text"><i class="bi bi-search me-2"></i>Explore</span>
+            <span class="btn-loading d-none">
+              <span class="spinner-border spinner-border-sm me-2"></span>Searching…
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Popular Searches -->
+      <div class="popular-tags">
+        <span class="popular-label"><i class="bi bi-fire"></i> Popular:</span>
+        <a href="{% url 'explorer:results' %}?location=Paris" class="tag-pill">🗼 Paris</a>
+        <a href="{% url 'explorer:results' %}?location=New+York" class="tag-pill">🗽 New York</a>
+        <a href="{% url 'explorer:results' %}?location=Tokyo" class="tag-pill">🏯 Tokyo</a>
+        <a href="{% url 'explorer:results' %}?location=Madurai" class="tag-pill">🛕 Madurai</a>
+        <a href="{% url 'explorer:results' %}?location=Rome" class="tag-pill">🏛️ Rome</a>
+        <a href="{% url 'explorer:results' %}?location=Bali" class="tag-pill">🌴 Bali</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="scroll-indicator">
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- ── Stats Strip ── -->
+<section class="stats-strip">
+  <div class="container">
+    <div class="row g-0">
+      <div class="col-4 stat-item">
+        <div class="stat-number">195+</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div class="col-4 stat-item">
+        <div class="stat-number">500K+</div>
+        <div class="stat-label">Attractions</div>
+      </div>
+      <div class="col-4 stat-item">
+        <div class="stat-number">Free</div>
+        <div class="stat-label">Always</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Recent Searches ── -->
+{% if recent_searches %}
+<section class="recent-section py-5">
+  <div class="container">
+    <h2 class="section-title">
+      <i class="bi bi-clock-history me-2"></i>Recent Searches
+    </h2>
+    <div class="row g-3">
+      {% for search in recent_searches %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{% url 'explorer:results' %}?location={{ search.query|urlencode }}" class="recent-search-card">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>{{ search.query }}</span>
+          <small>{{ search.results_count }} places</small>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Features Section ── -->
+<section class="features-section py-5">
+  <div class="container">
+    <h2 class="section-title text-center">Why TouristGuide?</h2>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-lightning-charge-fill feature-icon"></i>
+          </div>
+          <h3>Instant Results</h3>
+          <p>Search any location in the world and get results in seconds powered by the OpenTripMap database.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-map-fill feature-icon"></i>
+          </div>
+          <h3>Map Integration</h3>
+          <p>View attractions on an interactive map. Get directions and see exactly where each place is located.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-star-fill feature-icon"></i>
+          </div>
+          <h3>Curated Places</h3>
+          <p>Only the best-rated and most relevant attractions are shown, so you never waste time on duds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Show loading spinner on form submit
+  document.getElementById('searchForm').addEventListener('submit', function () {
+    const btn = document.getElementById('searchBtn');
+    btn.querySelector('.btn-text').classList.add('d-none');
+    btn.querySelector('.btn-loading').classList.remove('d-none');
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

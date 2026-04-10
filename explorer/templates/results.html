@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block meta_description %}Tourist attractions in {{ query }} — discover top-rated places, historic sites, and natural
+wonders.{% endblock %}
+
+{% block content %}
+
+<!-- ── Results Header ── -->
+<section class="results-header">
+  <div class="container">
+    <!-- Inline Search Bar -->
+    <div class="results-search-bar">
+      <form action="{% url 'explorer:results' %}" method="GET" id="resultsSearchForm">
+        <div class="search-input-group compact">
+          <div class="search-icon-wrapper">
+            <i class="bi bi-geo-alt-fill search-icon"></i>
+          </div>
+          <input type="text" name="location" class="search-input" value="{{ query }}"
+            placeholder="Search another location…" required />
+          <button type="submit" class="search-btn" id="resultsSearchBtn">
+            <span class="btn-text"><i class="bi bi-search me-1"></i>Search</span>
+            <span class="btn-loading d-none">
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Result Meta -->
+    {% if not error_message %}
+    <div class="results-meta">
+      <span class="results-location">
+        <i class="bi bi-geo-alt-fill me-1 text-primary"></i>
+        {% if geo_info %}{{ geo_info.name }}{% if geo_info.country %}, {{ geo_info.country }}{% endif %}{% else %}{{
+        query }}{% endif %}
+      </span>
+      <span class="results-count-badge">
+        <i class="bi bi-collection-fill me-1"></i>{{ total_count }} attraction{{ total_count|pluralize }} found
+      </span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container py-4">
+  {% if error_message %}
+  <!-- ── Error State ── -->
+  <div class="empty-state">
+    <div class="empty-icon">
+      <i class="bi bi-map"></i>
+    </div>
+    <h2>No Results Found</h2>
+    <p>{{ error_message }}</p>
+    <div class="empty-actions">
+      <a href="{% url 'explorer:index' %}" class="btn btn-primary-custom me-2">
+        <i class="bi bi-house me-2"></i>Back to Home
+      </a>
+      <a href="{% url 'explorer:results' %}?location=Paris" class="btn btn-outline-custom">
+        <i class="bi bi-lightbulb me-2"></i>Try Paris
+      </a>
+    </div>
+  </div>
+
+  {% elif attractions %}
+  <!-- ── Attraction Cards ── -->
+  <div class="row g-4" id="attractionsGrid">
+    {% for attraction in attractions %}
+    <div class="col-sm-6 col-lg-4 animate-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+      <div class="attraction-card h-100">
+        <!-- Card Image -->
+        <div class="card-img-container">
+          <img src="{{ attraction.image }}" alt="{{ attraction.name }}" class="card-attraction-img" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&q=80'" />
+          <div class="card-img-overlay-gradient"></div>
+          {% if attraction.kinds %}
+          <span class="card-category-badge">
+            <i class="bi bi-tag-fill me-1"></i>{{ attraction.kinds|truncatechars:30 }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body-custom">
+          <h3 class="card-title-custom">{{ attraction.name }}</h3>
+
+          {% if attraction.address and attraction.address != "Address not available" %}
+          <p class="card-address">
+            <i class="bi bi-geo-alt me-1"></i>{{ attraction.address|truncatechars:80 }}
+          </p>
+          {% endif %}
+
+          <p class="card-description">
+            {{ attraction.description|truncatechars:180 }}
+          </p>
+
+          <!-- Card Actions -->
+          <div class="card-actions">
+            {% if attraction.latitude and attraction.longitude %}
+            <a href="https://www.google.com/maps?q={{ attraction.latitude }},{{ attraction.longitude }}" target="_blank"
+              rel="noopener noreferrer" class="btn-card-action btn-map" title="View on Google Maps">
+              <i class="bi bi-map-fill me-1"></i>View on Map
+            </a>
+            {% endif %}
+
+            {% if attraction.wiki_url %}
+            <a href="{{ attraction.wiki_url }}" target="_blank" rel="noopener noreferrer"
+              class="btn-card-action btn-wiki" title="Read on Wikipedia">
+              <i class="bi bi-wikipedia me-1"></i>Wikipedia
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Pagination ── -->
+  {% if page_obj.has_other_pages %}
+  <nav class="pagination-nav mt-5" aria-label="Results pagination">
+    <ul class="pagination-custom">
+      {% if page_obj.has_previous %}
+      <li>
+        <a href="?location={{ query|urlencode }}&page={{ page_obj.previous_page_number }}" class="page-btn">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      {% endif %}
+
+      {% for num in paginator.page_range %}
+      {% if page_obj.number == num %}
+      <li><span class="page-btn active">{{ num }}</span></li>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li>
+        <a href="?location={{ query|urlencode }}&page={{ num }}" class="page-btn">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li>
+          <a href="?location={{ query|urlencode }}&page={{ page_obj.next_page_number }}" class="page-btn">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <!-- ── Map Section ── -->
+  {% if map_lat and map_lon %}
+  <div class="map-section mt-5">
+    <h2 class="section-title mb-3">
+      <i class="bi bi-map-fill me-2"></i>Map View — {{ query }}
+    </h2>
+    <div class="map-container">
+      <iframe src="https://maps.google.com/maps?q={{ map_lat }},{{ map_lon }}&z=13&output=embed" width="100%"
+        height="420" style="border:0; border-radius:16px;" allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade" title="Map of {{ query }}"></iframe>
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Loading spinner
+  document.getElementById('resultsSearchForm').addEventListener('submit', function () {
+    const btn = document.getElementById('resultsSearchBtn');
+    btn.querySelector('.btn-text').classList.add('d-none');
+    btn.querySelector('.btn-loading').classList.remove('d-none');
+  });
+
+  // Staggered card animation on scroll
+  const cards = document.querySelectorAll('.animate-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('card-visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  cards.forEach(card => observer.observe(card));
+</script>
+{% endblock %}
